@@ -1,0 +1,148 @@
+
+import { test, expect } from '@playwright/test';
+
+import { environment } from '../config/environment';
+
+import { SlackLoginPage } from '../pages/SlackLoginPage';
+import { GoogleLoginPage } from '../pages/GoogleLoginPage';
+import { WorkspacePage } from '../pages/WorkspacePage';
+import { AdminConsolePage } from '../pages/AdminConsolePage';
+import { SendBroadcastPage } from '../pages/SendBroadcastPage';
+
+import { broadcastTestData } from '../utils/test-data';
+
+test.describe('Blue - Broadcast Management', () => {
+
+  test('should successfully schedule a broadcast',
+    async ({ page }) => {
+
+      // =====================================
+      // STEP 1: AUTHENTICATION
+      // =====================================
+
+      const slackLogin = new SlackLoginPage(page);
+
+      await slackLogin.navigateToLogin();
+
+      const googlePopupPromise = page.waitForEvent('popup');
+
+      await slackLogin.clickGoogleLogin();
+
+      const googlePopup = await googlePopupPromise;
+
+      const googleLogin = new GoogleLoginPage(googlePopup);
+
+      await googleLogin.enterEmail(
+        environment.googleEmail
+      );
+
+      await googleLogin.enterPassword(
+        environment.googlePassword
+      );
+
+      await googleLogin.approveConsent();
+
+      // =====================================
+      // STEP 2: OPEN BLUE WORKSPACE
+      // =====================================
+
+      const workspace = new WorkspacePage(page);
+
+      const workspaceLink = page.getByRole('link', {
+        name: /Open Prosus Blue QA/i,
+      });
+
+      await expect(workspaceLink).toBeVisible({
+        timeout: 120000,
+      });
+
+      await workspace.selectProsusBlueQA();
+
+      await expect(page).toHaveURL(
+        environment.expectedWorkspaceUrl
+      );
+
+      // =====================================
+      // STEP 3: OPEN ADMIN CONSOLE
+      // =====================================
+
+      const adminConsole = new AdminConsolePage(page);
+
+      await adminConsole.openAdminConsole();
+
+      await adminConsole.verifyAdminConsoleLoaded();
+
+      // =====================================
+      // STEP 4: OPEN SEND BROADCAST
+      // =====================================
+
+      await adminConsole.openNewBroadcast();
+
+      const broadcast = new SendBroadcastPage(page);
+
+      // =====================================
+      // STEP 5: SELECT RECIPIENTS
+      // =====================================
+
+      await broadcast.selectSpecifyEmails();
+
+      const recipientEmail =
+        process.env.BROADCAST_RECIPIENT_EMAIL;
+
+      if (!recipientEmail) {
+        throw new Error(
+          'BROADCAST_RECIPIENT_EMAIL is missing from .env'
+        );
+      }
+
+      await broadcast.enterRecipientEmail(recipientEmail);
+
+      await broadcast.clickNext();
+
+      // =====================================
+      // STEP 6: COMPOSE MESSAGE
+      // =====================================
+
+      await broadcast.enterBroadcastTitle(
+        broadcastTestData.title
+      );
+
+      await broadcast.enterBroadcastMessage(
+        broadcastTestData.message
+      );
+
+      await broadcast.attachSurvey(
+        broadcastTestData.survey
+      );
+
+      await broadcast.clickNext();
+
+      // =====================================
+      // STEP 7: SCHEDULE BROADCAST
+      // =====================================
+
+      await broadcast.selectScheduleDate(
+        broadcastTestData.date
+      );
+
+      await broadcast.selectScheduleTime(
+        broadcastTestData.time
+      );
+
+      // =====================================
+      // STEP 8: SEND BROADCAST
+      // =====================================
+
+      await broadcast.sendBroadcast();
+
+      // =====================================
+      // STEP 9: VERIFY RESULT
+      // =====================================
+
+      await broadcast.verifyBroadcastScheduled(
+        broadcastTestData.title
+      );
+
+    });
+
+});
