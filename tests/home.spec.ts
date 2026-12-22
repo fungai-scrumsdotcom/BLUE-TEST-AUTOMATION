@@ -12,4 +12,9 @@ test.describe('Blue - Home', () => {
     await expect(blueHome.button(/New broadcast or survey/)).toBeVisible();
     await expect(blueHome.button(/Manage broadcasts/)).toBeVisible();
   });
+
+  test('a Blue admin can switch back to My Blue', async ({ blueHome }) => {
+    await blueHome.openAdminConsole();
+    await blueHome.openMyBlue();
+  });
 });

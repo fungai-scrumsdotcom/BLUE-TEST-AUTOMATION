@@ -21,6 +21,21 @@ export class SlackModal {
     await expect(this.dialog.getByText(title).first()).toBeVisible();
   }
 
+  /** The title Slack shows at the top of the modal. */
+  get heading(): Locator {
+    return this.dialog.getByRole('heading', { level: 1 });
+  }
+
+  /** Blue opens many modals with "Loading…" and fills them in once its data is back. */
+  async expectLoaded(): Promise<void> {
+    await expect(this.dialog.getByText(/^⏳?\s*Loading…$/)).toHaveCount(0, { timeout: 30_000 });
+  }
+
+  /** The modal's own close button (Close, Cancel or Back, as Blue labels it), not the X in the corner. */
+  async close(): Promise<void> {
+    await this.dialog.getByRole('button', { name: /^(Close|Cancel|Back)$/ }).last().click();
+  }
+
   async expectText(text: string | RegExp): Promise<void> {
     await expect(this.dialog.getByText(text).first()).toBeVisible();
   }
