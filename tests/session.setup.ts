@@ -26,6 +26,10 @@ setup('the saved Slack session still opens the QA workspace', async ({ browser }
     if (!(await Promise.race([signedIn, signedOut]))) {
       throw new Error(`The saved Slack session no longer signs in (${page.url().split('?')[0]}). ${SIGN_IN_AGAIN}`);
     }
+    // Slack renews the login now and then and retires the old one. Playwright only reads the file, so without
+    // saving it back, the next run starts from the retired login and is signed out.
+    await context.storageState({ path: environment.authFile, indexedDB: true });
+    fs.chmodSync(environment.authFile, 0o600);
   } finally {
     await context.close();
   }
