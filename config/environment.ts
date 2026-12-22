@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-// Nothing here is ever logged: .env can hold an email address, and the saved session file is a live login.
+// Nothing here is ever logged: .env can hold an email address, and the Chrome profile is a live login.
 
 function setting(name: string, fallback = ''): string {
   return (process.env[name] ?? '').trim() || fallback;
@@ -22,11 +22,11 @@ export const environment = {
   teamId,
   workspaceUrl: `https://app.slack.com/client/${teamId}`,
   /** Blue's name in the Slack sidebar and the quick switcher. */
-  blueAppName: setting('BLUE_APP_NAME', 'Blue'),
+  blueAppName: setting('BLUE_APP_NAME', 'Blue QA'),
   /** Blue's DM channel for the test account (D…); when set, Blue is opened by URL rather than by name. */
   blueDmChannelId: setting('BLUE_DM_CHANNEL_ID'),
-  /** The saved Slack session (npm run auth:save writes it). */
-  authFile: setting('AUTH_FILE', '.auth/qa-admin.json'),
+  /** The Chrome profile the test account is signed in to (npm run auth:save). It's a live login: keep it private. */
+  profileDir: setting('SLACK_PROFILE_DIR', '.auth/chrome-profile'),
   headless: setting('HEADLESS', 'true').toLowerCase() !== 'false',
 };
 
