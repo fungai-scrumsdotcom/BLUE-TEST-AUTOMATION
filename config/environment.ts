@@ -1,26 +1,34 @@
-
 import 'dotenv/config';
 
-console.log('GOOGLE_EMAIL:', process.env.GOOGLE_EMAIL);
-console.log('GOOGLE_PASSWORD:', process.env.GOOGLE_PASSWORD);
+// Nothing here is ever logged: .env can hold an email address, and the saved session file is a live login.
+
+function setting(name: string, fallback = ''): string {
+  return (process.env[name] ?? '').trim() || fallback;
+}
+
+/** A setting the calling test can't run without; named in the error so the fix is obvious. */
+export function required(name: string): string {
+  const value = setting(name);
+  if (!value) {
+    throw new Error(`${name} is missing from .env (see .env.example)`);
+  }
+  return value;
+}
+
+const teamId = setting('SLACK_TEAM_ID', 'T08TC87EFPG');
 
 export const environment = {
-  baseUrl: process.env.BASE_URL!,
-  googleEmail: process.env.GOOGLE_EMAIL!,
-  googlePassword: process.env.GOOGLE_PASSWORD!,
-
-  expectedWorkspaceUrl:
-    'https://app.slack.com/client/T08TC87EFPG/D09E9THVAM8',
+  /** The Prosus Blue QA workspace's team id, as in app.slack.com/client/<team id>. */
+  teamId,
+  workspaceUrl: `https://app.slack.com/client/${teamId}`,
+  /** Blue's name in the Slack sidebar and the quick switcher. */
+  blueAppName: setting('BLUE_APP_NAME', 'Blue'),
+  /** Blue's DM channel for the test account (D…); when set, Blue is opened by URL rather than by name. */
+  blueDmChannelId: setting('BLUE_DM_CHANNEL_ID'),
+  /** The saved Slack session (npm run auth:save writes it). */
+  authFile: setting('AUTH_FILE', '.auth/qa-admin.json'),
+  headless: setting('HEADLESS', 'true').toLowerCase() !== 'false',
 };
 
-if (!environment.baseUrl) {
-  throw new Error('BASE_URL is missing in .env');
-}
-
-if (!environment.googleEmail) {
-  throw new Error('GOOGLE_EMAIL is missing in .env');
-}
-
-if (!environment.googlePassword) {
-  throw new Error('GOOGLE_PASSWORD is missing in .env');
-}
+/** Any page of the QA workspace in the web client, whichever channel is open. */
+export const workspaceUrlPattern = new RegExp(`^https://app\\.slack\\.com/client/${teamId}(?:[/?#]|$)`);
