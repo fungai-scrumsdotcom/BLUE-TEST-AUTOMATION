@@ -6,7 +6,7 @@ import { SlackModal } from './SlackModal';
 // Blue's wording (blue-slack app/slack_app/broadcast_controller.py), so a copy change there is a one-line fix here.
 const WIZARD_TITLE = 'Send Broadcast';
 const TITLE_PLACEHOLDER = /April all-hands reminder/i;
-const MESSAGE_PLACEHOLDER = /Enter your broadcast message here/i;
+const MESSAGE_LABEL = 'Message';
 const EMAILS_PLACEHOLDER = /Enter email addresses/i;
 const DELETE_TITLE = 'Delete Broadcast?';
 
@@ -36,7 +36,7 @@ export class SendBroadcastPage extends BasePage {
 
   async compose(title: string, message: string, survey?: string): Promise<void> {
     await this.modal.fillByPlaceholder(TITLE_PLACEHOLDER, title);
-    await this.modal.fillRichText(MESSAGE_PLACEHOLDER, message);
+    await this.modal.fillRichText(MESSAGE_LABEL, message);
     if (survey) {
       await this.modal.setCheckbox(/Attach Survey/i);
       await this.modal.chooseOption(/Survey/i, survey);
