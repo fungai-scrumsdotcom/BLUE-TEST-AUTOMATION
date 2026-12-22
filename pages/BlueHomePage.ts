@@ -34,6 +34,8 @@ export class BlueHomePage extends BasePage {
 
   /** Blue's DM with this account, for what Blue sends back (confirmations, broadcasts). */
   async openMessages(): Promise<void> {
+    // Reopened, not clicked through: after a modal closes, Slack leaves the tabs on the page without their names.
+    await this.slack.openBlue();
     await this.slack.openAppTab('Messages');
   }
 }

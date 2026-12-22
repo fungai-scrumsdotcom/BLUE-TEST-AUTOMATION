@@ -49,9 +49,17 @@ export class SlackClient extends BasePage {
     await this.page.getByRole('option', { name }).first().click();
   }
 
-  /** One of the app's tabs (Home, Messages, About). */
+  /** The app's own tabs ("Blue QA views"), not the workspace's tabs, which have a "Home" too. */
+  get appTabs(): Locator {
+    const name = new RegExp(`^${escapeRegExp(environment.blueAppName)}\\b.* views$`, 'i');
+    return this.page.getByRole('tablist', { name });
+  }
+
+  /** One of the app's tabs (Home, Messages, About). The app reopens on whichever tab was used last. */
   async openAppTab(name: 'Home' | 'Messages' | 'About'): Promise<void> {
-    await this.page.getByRole('tab', { name, exact: true }).click();
+    const tab = this.appTabs.getByRole('tab', { name, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
   }
 }
 
